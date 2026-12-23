@@ -7,14 +7,30 @@ service cloud.firestore {
     match /users/{uid} {
       // Only explicitly discoverable profiles are readable by other signed-in members.
       allow read: if owner(uid) || (signedIn() && resource.data.discoverable == true);
-      // Phone numbers are user-entered profile data and are NOT SMS-verified.
       allow create: if owner(uid)
         && request.resource.data.uid == uid
-        && request.resource.data.phone is string;
+        && request.resource.data.phone is string
+        && request.resource.data.phoneKey is string;
       allow update: if owner(uid)
         && request.resource.data.uid == uid
-        && request.resource.data.phone is string;
+        && request.resource.data.phone is string
+        && request.resource.data.phoneKey is string;
       allow delete: if false;
+    }
+
+    // One registry record per normalized WhatsApp number. Clients can only
+    // create/change/delete a claim belonging to their own authenticated UID.
+    match /phoneRegistry/{phoneKey} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.phoneKey == phoneKey;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.phoneKey == phoneKey;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
 
     match /groups/{groupId} {

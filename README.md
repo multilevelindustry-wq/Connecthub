@@ -3,14 +3,14 @@
 A responsive community directory for opted-in WhatsApp contacts, WhatsApp group invitations and social profile/content links.
 
 ## Included
-- Account creation with name and WhatsApp number saved directly to Firestore; no SMS verification.
+- Account creation with name and WhatsApp number saved directly to Firestore; no SMS verification. A Firestore phone registry prevents the same normalized number from being claimed by a second UID.
 - Member profile with name, country, bio and opt-in public directory visibility.
 - Search/filter for opted-in members; CSV export of public directory entries.
 - WhatsApp group publishing, category filtering and invitation links.
 - YouTube, TikTok, Instagram, Facebook and Telegram link publishing/filtering.
 - Saved group/social cards for the current browser session.
 - Responsive desktop/mobile layout and privacy guidance.
-- Firestore security rules that restrict profile reads to the owner or signed-in users when the profile is discoverable; users can only edit their own profile and posts.
+- Firestore security rules that restrict profile reads to the owner or signed-in users when the profile is discoverable; users can only edit their own profile and posts. The `phoneRegistry` collection reserves one account per WhatsApp number.
 
 ## Setup
 1. Create a Firebase project at https://console.firebase.google.com.
@@ -33,7 +33,7 @@ firebase deploy
 If you use a different folder name, set the Hosting public directory accordingly.
 
 ## Important Firebase notes
-- Firebase Anonymous Authentication creates a platform UID without sending an SMS. The WhatsApp number is user-entered profile data and is not verified; other users should not assume it is authentic.
+- Firebase Anonymous Authentication creates a platform UID without sending an SMS. The WhatsApp number is user-entered profile data and is not verified; other users should not assume it is authentic. The phone registry blocks duplicate claims, but anonymous accounts have no recoverable login credential. If a person uses a different device/browser and the number is already owned by another anonymous UID, the site can block duplicate registration but cannot securely sign them into that existing UID. Cross-device account recovery requires adding a sign-in method such as email/password or phone authentication.
 - SMS verification may require billing/quotas or reCAPTCHA depending on Firebase settings and region. Configure test phone numbers in Firebase Auth for development.
 - This starter uses Firebase's client SDK. Never put service-account private keys in the website.
 - Group and social links are public content for signed-in users. Before launching publicly, add moderation/admin workflows, rate limiting (for example via App Check and trusted backend functions), link scanning, and a published privacy policy/terms.

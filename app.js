@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, query, where, orderBy, limit, serverTimestamp, runTransaction, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -32,16 +32,47 @@ $("sendCode").addEventListener("click",async()=>{
     // Create a Firebase UID without SMS; save the supplied WhatsApp number as profile data.
     const credential=await signInAnonymously(auth);
     const u=credential.user;
-    const userProfile={uid:u.uid,name,phone,country:"Nigeria",bio:"",discoverable:false,phoneVerified:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-    await setDoc(doc(db,"users",u.uid),userProfile,{merge:true});
+    const userProfile={uid:u.uid,name,phone,phoneKey:phone.replace(/\D/g,""),country:"Nigeria",bio:"",discoverable:false,phoneVerified:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+    await saveUniqueProfile(u.uid,userProfile);
     profile=userProfile; hideAuth(); toast("Your account has been created and saved.");
   } catch(e) {
-    toast(e.message||"Could not create account. Check Anonymous Authentication and Firestore rules.");
+    if(e.code==="phone-already-registered") {
+      await signOut(auth);
+      showAuth();
+      toast("This WhatsApp number already has an account. Use the original account/device to access it.");
+    } else toast(e.message||"Could not create account. Check Anonymous Authentication and Firestore rules.");
   } finally {$("sendCode").disabled=false;}
 });
+// Atomically reserve each WhatsApp number so two accounts cannot claim it.
+// Anonymous Firebase accounts cannot be recovered on a different device without
+// adding a sign-in credential; a duplicate is therefore blocked, not impersonated.
+async function saveUniqueProfile(uid,nextProfile){
+  const newKey=String(nextProfile.phone||"").replace(/\D/g,"");
+  if(!newKey) throw new Error("A WhatsApp number is required.");
+  const userRef=doc(db,"users",uid), newPhoneRef=doc(db,"phoneRegistry",newKey);
+  await runTransaction(db,async tx=>{
+    const newPhoneSnap=await tx.get(newPhoneRef);
+    if(newPhoneSnap.exists() && newPhoneSnap.data().ownerUid!==uid){
+      const err=new Error("This WhatsApp number already has an account.");
+      err.code="phone-already-registered";
+      throw err;
+    }
+    const oldUserSnap=await tx.get(userRef);
+    const oldKey=oldUserSnap.exists()?String(oldUserSnap.data().phoneKey||oldUserSnap.data().phone||"").replace(/\D/g,""):"";
+    let oldPhoneSnap=null, oldPhoneRef=null;
+    if(oldKey && oldKey!==newKey){
+      oldPhoneRef=doc(db,"phoneRegistry",oldKey);
+      oldPhoneSnap=await tx.get(oldPhoneRef);
+    }
+    tx.set(newPhoneRef,{ownerUid:uid,phoneKey:newKey,createdAt:newPhoneSnap.exists()?(newPhoneSnap.data().createdAt||serverTimestamp()):serverTimestamp()},{merge:true});
+    tx.set(userRef,{...nextProfile,phoneKey:newKey},{merge:true});
+    if(oldPhoneSnap?.exists() && oldPhoneSnap.data().ownerUid===uid) tx.delete(oldPhoneRef);
+  });
+}
+
 onAuthStateChanged(auth,async user=>{
   currentUser=user;
-  if(user){ hideAuth(); try{const s=await getDoc(doc(db,"users",user.uid)); profile=s.exists()?s.data():{uid:user.uid,name:"Member",phone:user.phoneNumber,discoverable:false,country:"Nigeria",bio:""}; if(!s.exists()) { profile={uid:user.uid,name:"Member",phone:"",country:"Nigeria",bio:"",discoverable:false,phoneVerified:false}; await setDoc(doc(db,"users",user.uid),profile); } $("topAvatar").textContent=initials(profile.name); await refreshAll();}catch(e){toast("Could not load your profile. Check Firestore rules.");} }
+  if(user){ hideAuth(); try{const s=await getDoc(doc(db,"users",user.uid)); profile=s.exists()?s.data():{uid:user.uid,name:"Member",phone:user.phoneNumber,discoverable:false,country:"Nigeria",bio:""}; if(!s.exists()) { profile={uid:user.uid,name:"Member",phone:"",country:"Nigeria",bio:"",discoverable:false,phoneVerified:false}; } if(profile.phone){ await saveUniqueProfile(user.uid,{...profile,phoneKey:String(profile.phone).replace(/\D/g,"")}); } $("topAvatar").textContent=initials(profile.name); await refreshAll();}catch(e){toast("Could not load your profile. Check Firestore rules.");} }
   else { profile=null; if(isConfigured) showAuth(); }
 });
 $("signoutBtn").addEventListener("click",()=>signOut(auth));
@@ -100,4 +131,4 @@ $("socialForm").addEventListener("submit",async e=>{e.preventDefault();const lin
 function bindSaves(){document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save;if(saved.has(key))saved.delete(key);else saved.add(key);b.classList.toggle("saved",saved.has(key));});}
 function renderSaved(){const items=[...groups.filter(x=>saved.has("group:"+x.id)).map(x=>({kind:"WhatsApp group",title:x.name,description:x.description,link:x.link})),...socials.filter(x=>saved.has("social:"+x.id)).map(x=>({kind:x.platform,title:x.title,description:x.description,link:x.link}))];$("savedList").innerHTML=items.length?items.map(x=>`<article class="content-card"><span class="category-pill">${safeText(x.kind)}</span><h3>${safeText(x.title)}</h3><p>${safeText(x.description||"")}</p><div class="card-footer"><span>Saved item</span><a class="join-btn" href="${safeText(x.link)}" target="_blank" rel="noopener">Open ↗</a></div></article>`).join(""):'<div class="empty-state">Tap the heart on a group or social post to save it here. Saved items stay in this browser session.</div>';}
 function fillProfile(){if(!profile)return;$("profileName").value=profile.name||"";$("profilePhone").value=profile.phone||"";$("profileCountry").value=profile.country||"Nigeria";$("profileBio").value=profile.bio||"";$("profileVisible").checked=!!profile.discoverable;$("profileAvatar").textContent=initials(profile.name);}
-$("saveProfile").onclick=async()=>{if(!currentUser)return showAuth();const name=$("profileName").value.trim();if(name.length<2)return toast("Please enter a name.");try{const phone=$("profilePhone").value.trim(); if(phone && !/^\+[1-9]\d{7,14}$/.test(phone)) return toast("Use international format, e.g. +2348012345678."); profile={...profile,name,phone,country:$("profileCountry").value,bio:$("profileBio").value.trim(),discoverable:$("profileVisible").checked,phoneVerified:false,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),profile,{merge:true});$("topAvatar").textContent=initials(name);await loadContacts();$("statContacts").textContent=contacts.length;toast("Profile updated.");}catch(e){toast("Could not save profile.");}};
+$("saveProfile").onclick=async()=>{if(!currentUser)return showAuth();const name=$("profileName").value.trim();if(name.length<2)return toast("Please enter a name.");try{const phone=$("profilePhone").value.trim(); if(!phone) return toast("Please enter your WhatsApp number."); if(!/^\+[1-9]\d{7,14}$/.test(phone)) return toast("Use international format, e.g. +2348012345678."); const updatedProfile={...profile,name,phone,phoneKey:phone.replace(/\D/g,""),country:$("profileCountry").value,bio:$("profileBio").value.trim(),discoverable:$("profileVisible").checked,phoneVerified:false,updatedAt:serverTimestamp()};await saveUniqueProfile(currentUser.uid,updatedProfile);profile=updatedProfile;$("topAvatar").textContent=initials(name);await loadContacts();$("statContacts").textContent=contacts.length;toast("Profile updated.");}catch(e){if(e.code==="phone-already-registered")toast("That WhatsApp number is already linked to another account. Use a different number.");else toast("Could not save profile.");}};
