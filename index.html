@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Discover WhatsApp contacts, groups and social media communities.">
+  <title>ConnectHub — Meet. Join. Grow.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">✦</span><span>connect<span class="brand-accent">hub</span><small>YOUR COMMUNITY SPACE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-view="contacts"><span>◉</span> WhatsApp contacts</button>
+        <button class="nav-item" data-view="groups"><span>▣</span> WhatsApp groups</button>
+        <button class="nav-item" data-view="social"><span>↗</span> Social promotion</button>
+        <button class="nav-item" data-view="saved"><span>♡</span> Saved items</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-card"><div class="spark">✧</div><b>Grow together.</b><p>Discover communities and help each other grow online.</p></div>
+        <button class="nav-item" data-view="profile"><span>⚙</span> My profile</button>
+        <button class="nav-item" id="signoutBtn"><span>⇥</span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-brand" id="menuBtn">☰ <b>connect<span class="brand-accent">hub</span></b></button>
+        <div class="breadcrumb"><span>Workspace</span><i>/</i><b id="crumb">Overview</b></div>
+        <div class="top-actions"><span class="live-dot"></span><span class="online-text">Community live</span><button class="avatar" id="topAvatar">?</button></div>
+      </header>
+
+      <section class="page active" id="view-overview">
+        <div class="hero">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> THE COMMUNITY THAT CONNECTS</div>
+            <h1>Meet people.<br><em>Build connections.</em></h1>
+            <p>Find your people, join conversations and grow your social presence — all in one place.</p>
+            <div class="hero-actions"><button class="btn btn-light" data-go="contacts">Explore contacts <span></span></button><button class="btn btn-ghost" data-go="groups">Discover groups</button></div>
+          </div>
+          <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb-main">✦</div><div class="float-chip chip-a">💬 <b>Connect</b></div><div class="float-chip chip-b">📈 <b>Grow</b></div><div class="float-chip chip-c">🌍 <b>Community</b></div></div>
+          <div class="hero-index">01 <span>— 03</span></div>
+        </div>
+        <div class="welcome-row"><div><div class="eyebrow muted">YOUR COMMUNITY AT A GLANCE</div><h2>Explore the hub</h2></div><span class="date-label" id="todayLabel"></span></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon purple">◉</div><div class="stat-number" id="statContacts">—</div><div class="stat-caption">Discoverable contacts</div><div class="stat-foot">People open to connecting</div></article>
+          <article class="stat-card"><div class="stat-icon green">▣</div><div class="stat-number" id="statGroups">—</div><div class="stat-caption">WhatsApp groups</div><div class="stat-foot">Communities to explore</div></article>
+          <article class="stat-card"><div class="stat-icon orange">↗</div><div class="stat-number" id="statSocial">—</div><div class="stat-caption">Social posts</div><div class="stat-foot">Creators sharing their links</div></article>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow muted">GET STARTED</div><h2>Choose your next connection</h2></div></div>
+        <div class="feature-grid">
+          <button class="feature-card" data-go="contacts"><div class="feature-top"><span class="feature-icon purple">◉</span><span class="arrow-circle">↗</span></div><h3>Meet new people</h3><p>Discover members who have chosen to share their WhatsApp contact.</p><span class="feature-link">Browse directory <b>→</b></span></button>
+          <button class="feature-card" data-go="groups"><div class="feature-top"><span class="feature-icon green">▣</span><span class="arrow-circle">↗</span></div><h3>Find your community</h3><p>Explore WhatsApp groups by interest and join conversations.</p><span class="feature-link">Explore groups <b>→</b></span></button>
+          <button class="feature-card" data-go="social"><div class="feature-top"><span class="feature-icon orange">↗</span><span class="arrow-circle">↗</span></div><h3>Grow your socials</h3><p>Share your creator links and discover accounts worth following.</p><span class="feature-link">Explore promotions <b>→</b></span></button>
+        </div>
+        <div class="notice"><span>🛡</span><div><b>Your privacy matters</b><p>Your WhatsApp number is only listed when you turn on public directory visibility. You can switch it off at any time.</p></div></div>
+      </section>
+
+      <section class="page" id="view-contacts">
+        <div class="page-head"><div><div class="eyebrow muted">MAKE A CONNECTION</div><h1>WhatsApp contacts</h1><p>Discover members who have opted in to share their number.</p></div><button class="btn btn-primary" id="downloadContacts">↓ Download directory</button></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="contactSearch" placeholder="Search name or country..."></div><select id="contactCountry"><option value="">All locations</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United States</option><option>United Kingdom</option><option>Other</option></select></div>
+        <div class="result-line"><b id="contactCount">0 members</b><span>Only members who opted in are shown</span></div><div class="people-grid" id="contactsList"><div class="empty-state">Loading community members…</div></div>
+      </section>
+
+      <section class="page" id="view-groups">
+        <div class="page-head"><div><div class="eyebrow muted">FIND YOUR PEOPLE</div><h1>WhatsApp groups</h1><p>Discover groups, meet people and join conversations.</p></div><button class="btn btn-primary" id="openGroupForm">＋ Share a group</button></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="groupSearch" placeholder="Search groups, topics or keywords..."></div><select id="groupCategory"><option value="">All categories</option><option>Business</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Sports</option><option>Faith & lifestyle</option><option>Other</option></select></div>
+        <div class="content-grid" id="groupsList"><div class="empty-state">Loading groups…</div></div>
+      </section>
+
+      <section class="page" id="view-social">
+        <div class="page-head"><div><div class="eyebrow muted">SUPPORT THE CREATORS</div><h1>Social promotion</h1><p>Share your public profile, channel or content link.</p></div><button class="btn btn-primary" id="openSocialForm">＋ Share a link</button></div>
+        <div class="platform-tabs" id="platformTabs"><button class="selected" data-platform="">All platforms</button><button data-platform="YouTube">▶ YouTube</button><button data-platform="TikTok">♪ TikTok</button><button data-platform="Instagram">◎ Instagram</button><button data-platform="Facebook">f Facebook</button><button data-platform="Telegram">➤ Telegram</button></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="socialSearch" placeholder="Search creators or content..."></div><select id="socialSort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+        <div class="content-grid" id="socialList"><div class="empty-state">Loading social links…</div></div>
+      </section>
+
+      <section class="page" id="view-saved"><div class="page-head"><div><div class="eyebrow muted">YOUR SHORTLIST</div><h1>Saved items</h1><p>Keep interesting connections close at hand.</p></div></div><div class="content-grid" id="savedList"><div class="empty-state">Your saved items will appear here.</div></div></section>
+
+      <section class="page" id="view-profile">
+        <div class="page-head"><div><div class="eyebrow muted">ACCOUNT SETTINGS</div><h1>My profile</h1><p>Manage your public details and privacy.</p></div></div>
+        <div class="profile-layout"><div class="panel profile-panel"><div class="profile-cover"></div><div class="profile-avatar" id="profileAvatar">?</div><div class="profile-form">
+          <label>Display name<input id="profileName" maxlength="60" placeholder="Your name"></label>
+          <label>WhatsApp number<input id="profilePhone" disabled></label>
+          <label>Country<select id="profileCountry"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United States</option><option>United Kingdom</option><option>Other</option></select></label>
+          <label>About you<textarea id="profileBio" maxlength="180" placeholder="Tell the community a little about yourself"></textarea></label>
+          <label class="toggle-row"><span><b>Show my number in the directory</b><small>Allow other members to view and download your WhatsApp number.</small></span><input type="checkbox" id="profileVisible" class="switch"></label>
+          <button class="btn btn-primary" id="saveProfile">Save profile</button>
+        </div></div><div class="panel privacy-panel"><div class="privacy-icon">🛡</div><h3>Privacy & safety</h3><p>Your number is private by default. Turn on directory visibility only if you are comfortable being contacted by other members.</p><ul><li>You can hide your number at any time.</li><li>Never share verification codes.</li><li>Report suspicious links or abusive users.</li></ul></div></div>
+      </section>
+      <footer>© <span id="year"></span> ConnectHub <span>Built for meaningful connections.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal"><div class="modal auth-modal"><button class="modal-close" data-close>×</button><div class="modal-logo">✦</div><div class="eyebrow muted">WELCOME TO CONNECTHUB</div><h2>Join the community.</h2><p>Create your account with your name and WhatsApp number. No SMS code is sent.</p><div id="authStepOne"><label>Your name<input id="authName" maxlength="60" placeholder="e.g. Alex Johnson"></label><label>WhatsApp phone number<input id="authPhone" type="tel" placeholder="+234 801 234 5678"></label><small class="field-hint">Include your country code. Your number is saved to your profile but is not verified by SMS.</small><button class="btn btn-primary full" id="sendCode">Create account</button></div><div class="auth-legal">By continuing, you agree to use ConnectHub respectfully and only share links and contact details you have permission to publish.</div></div></div>
+
+  <div class="modal-backdrop hidden" id="groupModal"><div class="modal"><button class="modal-close" data-close>×</button><div class="eyebrow muted">COMMUNITY DIRECTORY</div><h2>Share a WhatsApp group</h2><p>Only share groups you own or have permission to promote.</p><form id="groupForm"><label>Group name<input id="gName" required maxlength="80" placeholder="e.g. Small Business Network"></label><label>Invitation link<input id="gLink" type="url" required placeholder="https://chat.whatsapp.com/..."></label><label>Category<select id="gCategory"><option>Business</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Sports</option><option>Faith & lifestyle</option><option>Other</option></select></label><label>Description<textarea id="gDescription" maxlength="240" placeholder="What is this group about?"></textarea></label><button class="btn btn-primary full">Publish group</button></form></div></div>
+
+  <div class="modal-backdrop hidden" id="socialModal"><div class="modal"><button class="modal-close" data-close>×</button><div class="eyebrow muted">CREATOR COMMUNITY</div><h2>Share your social link</h2><p>Post a public profile, channel or content link.</p><form id="socialForm"><label>Platform<select id="sPlatform"><option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option><option>Telegram</option></select></label><label>Post title<input id="sTitle" required maxlength="90" placeholder="What are you sharing?"></label><label>Public link<input id="sLink" type="url" required placeholder="https://..."></label><label>Description<textarea id="sDescription" maxlength="240" placeholder="Tell people what they can expect"></textarea></label><button class="btn btn-primary full">Publish link</button></form></div></div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
